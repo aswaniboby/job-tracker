@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String
+  role         String        @default("APPLICANT") // "APPLICANT" or "RECRUITER"
+  jobs         Job[]         @relation("RecruiterJobs")
+  applications Application[] @relation("ApplicantApps")
+  createdAt    DateTime      @default(now())
+}
+
+model Job {
+  id           Int           @id @default(autoincrement())
+  title        String
+  company      String
+  location     String
+  description  String
+  recruiterId  Int
+  recruiter    User          @relation("RecruiterJobs", fields: [recruiterId], references: [id])
+  applications Application[]
+  createdAt    DateTime      @default(now())
+}
+
+model Application {
+  id          Int      @id @default(autoincrement())
+  status      String   @default("APPLIED") // "APPLIED", "INTERVIEWING", "REJECTED", "HIRED"
+  coverNote   String?
+  jobId       Int
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicantId Int
+  applicant   User     @relation("ApplicantApps", fields: [applicantId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@unique([jobId, applicantId])
+}
